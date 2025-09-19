@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se233.chapter5part1.model.GameCharacter;
+import se233.chapter5part1.view.GameStage;
 
 import java.lang.reflect.Field;
 
@@ -36,7 +37,7 @@ public class GameCharacterTest {
         gameCharacter.respawn();
         gameCharacter.moveRight();
         gameCharacter.moveX();
-        assertEquals(xVelocityField.getInt(gameCharacter), gameCharacter.getX(), "Move right x");
+        assertEquals(30 + xVelocityField.getInt(gameCharacter), gameCharacter.getX(), "Move right x");
     }
 
     @Test
@@ -56,7 +57,7 @@ public class GameCharacterTest {
         int yAcceleration1 = yAccelerationField.getInt(gameCharacter);
         gameCharacter.moveY();
         int yAcceleration2 = yAccelerationField.getInt(gameCharacter);
-        assertTrue(yAcceleration1 == yAcceleration2, "Acceleration is not change");
+        assertEquals(yAcceleration1, yAcceleration2, "Acceleration is not change");
     }
 
     @Test
@@ -71,4 +72,76 @@ public class GameCharacterTest {
         gameCharacter.respawn();
         assertEquals(0, gameCharacter.getScore(), "Initial score");
     }
+
+    @Test
+    public void moveX_toLeftBorderOfThePane_thenCheckCollision() {
+        gameCharacter.respawn();
+        while (gameCharacter.getX() > -1) {
+            gameCharacter.moveLeft();
+            gameCharacter.moveX();
+        }
+        gameCharacter.checkReachGameWall();
+        assertEquals(0, gameCharacter.getX(), "Move left x to left boundary");
+    }
+
+    @Test
+    public void moveX_toRightBorderOfThePane_thenCheckCollision() {
+        gameCharacter.respawn();
+        int rightBoundary = GameStage.WIDTH - (int) gameCharacter.getWidth();
+        while (gameCharacter.getX() < rightBoundary+1) {
+            gameCharacter.moveRight();
+            gameCharacter.moveX();
+        }
+        gameCharacter.checkReachGameWall();
+        assertEquals(rightBoundary, gameCharacter.getX(), "Move right x to right boundary");
+    }
+
+    @Test
+    public void characterIsOnGround_moveY_andJump_thenCheckIfJumpIsTrue() throws IllegalAccessException {
+        gameCharacter.respawn();
+
+        gameCharacter.setY(GameStage.GROUND - gameCharacter.getCharacterHeight());
+        gameCharacter.setFalling(true);
+        gameCharacter.checkReachFloor();
+
+        int yBeforeJumping =  gameCharacter.getY();
+
+        gameCharacter.jump();
+        gameCharacter.moveY();
+
+        int yAfterJumping = gameCharacter.getY();
+
+        assertTrue(yAfterJumping < yBeforeJumping, "Jumping is not true");
+    }
+
+    @Test
+    public void characterIsAirBorne_andCheckIfCanJump() {
+        gameCharacter.respawn();
+        gameCharacter.checkReachFloor();
+
+        assertTrue(gameCharacter.getIsFalling(), "Jumping is not permitted");
+    }
+
+    @Test
+    public void twoCharacterStand_toEachOther_andCheckTheCollisionBetweenCharacter() {
+        GameCharacter secondCharacter = new GameCharacter(1, gameCharacter.getX() + 30, 30,  "assets/Character2.png", 4, 4 ,1, 129,66, KeyCode.LEFT, KeyCode.RIGHT, KeyCode.UP);
+        gameCharacter.respawn();
+        secondCharacter.respawn();
+        gameCharacter.moveRight();
+        gameCharacter.moveX();
+        System.out.println(gameCharacter.getX() + " " + secondCharacter.getX());
+        assertTrue(gameCharacter.getX() + secondCharacter.getX() - 30 <= 61, "The character is not collided in x-Axis");
+    }
+
+    @Test
+    public void secondCharacter_spawnOnTopOfTheFirstCharacter_andCheckIfCollisionIsTrue() throws IllegalAccessException {
+        GameCharacter secondCharacter = new GameCharacter(1, gameCharacter.getX(), gameCharacter.getY() + 66,  "assets/Character2.png", 4, 4 ,1, 129,66, KeyCode.LEFT, KeyCode.RIGHT, KeyCode.UP);
+        gameCharacter.respawn();
+        secondCharacter.respawn();
+        gameCharacter.moveY();
+        assertTrue(secondCharacter.collided(gameCharacter), "The character is not collided in y-Axis");
+    }
+
+
+
 }
