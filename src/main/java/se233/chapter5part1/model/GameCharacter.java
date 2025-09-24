@@ -206,6 +206,10 @@ public class GameCharacter extends Pane {
         return y;
     }
 
+    public void setX(int x) {
+        this.x = x;
+    }
+
     public int getCharacterWidth() {
         return characterWidth;
     }

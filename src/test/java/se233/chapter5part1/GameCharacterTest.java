@@ -76,10 +76,9 @@ public class GameCharacterTest {
     @Test
     public void moveX_toLeftBorderOfThePane_thenCheckCollision() {
         gameCharacter.respawn();
-        while (gameCharacter.getX() > -1) {
-            gameCharacter.moveLeft();
-            gameCharacter.moveX();
-        }
+        gameCharacter.setX(0);
+        gameCharacter.moveLeft();
+        gameCharacter.moveX();
         gameCharacter.checkReachGameWall();
         assertEquals(0, gameCharacter.getX(), "Move left x to left boundary");
     }
@@ -87,11 +86,10 @@ public class GameCharacterTest {
     @Test
     public void moveX_toRightBorderOfThePane_thenCheckCollision() {
         gameCharacter.respawn();
+        gameCharacter.setX(GameStage.WIDTH - (int) gameCharacter.getWidth());
         int rightBoundary = GameStage.WIDTH - (int) gameCharacter.getWidth();
-        while (gameCharacter.getX() < rightBoundary+1) {
-            gameCharacter.moveRight();
-            gameCharacter.moveX();
-        }
+        gameCharacter.moveRight();
+        gameCharacter.moveX();
         gameCharacter.checkReachGameWall();
         assertEquals(rightBoundary, gameCharacter.getX(), "Move right x to right boundary");
     }
@@ -129,7 +127,6 @@ public class GameCharacterTest {
         secondCharacter.respawn();
         gameCharacter.moveRight();
         gameCharacter.moveX();
-        System.out.println(gameCharacter.getX() + " " + secondCharacter.getX());
         assertTrue(gameCharacter.getX() + secondCharacter.getX() - 30 <= 61, "The character is not collided in x-Axis");
     }
 
@@ -138,8 +135,9 @@ public class GameCharacterTest {
         GameCharacter secondCharacter = new GameCharacter(1, gameCharacter.getX(), gameCharacter.getY() + 66,  "assets/Character2.png", 4, 4 ,1, 129,66, KeyCode.LEFT, KeyCode.RIGHT, KeyCode.UP);
         gameCharacter.respawn();
         secondCharacter.respawn();
+        secondCharacter.setFalling(true);
         gameCharacter.moveY();
-        assertTrue(secondCharacter.collided(gameCharacter), "The character is not collided in y-Axis");
+        assertTrue(gameCharacter.collided(secondCharacter), "The character is not collided in y-Axis");
     }
 
 
